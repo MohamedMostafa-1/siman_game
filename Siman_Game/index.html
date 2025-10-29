@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyber Simon</title>
+    <style>
+      body {
+        background: #1a1a1a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: "Arial", sans-serif;
+        color: white;
+      }
+
+      .game-container {
+        position: relative;
+        width: 400px;
+        height: 400px;
+        margin: 20px;
+        border-radius: 50%;
+        background: #2a2a2a;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 20px;
+        padding: 20px;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+      }
+
+      .color-btn {
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: transform 0.2s, opacity 0.2s;
+      }
+
+      .color-btn:hover {
+        transform: scale(1.05);
+      }
+
+      .color-btn.pressed {
+        opacity: 0.8;
+        transform: scale(0.95);
+      }
+
+      #red {
+        background: #ff4444;
+      }
+      #green {
+        background: #44ff44;
+      }
+      #blue {
+        background: #4444ff;
+      }
+      #yellow {
+        background: #ffff44;
+      }
+
+      #controls {
+        text-align: center;
+        margin: 20px;
+      }
+
+      button {
+        background: #4444ff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      button:hover {
+        background: #6666ff;
+      }
+
+      #game-over {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0, 0, 0, 0.9);
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        display: none;
+      }
+
+      .score {
+        font-size: 24px;
+        margin: 10px;
+        color: #44ff44;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="score">Round: <span id="round">0</span></div>
+    <div class="game-container">
+      <button class="color-btn" data-color="red" id="red"></button>
+      <button class="color-btn" data-color="green" id="green"></button>
+      <button class="color-btn" data-color="blue" id="blue"></button>
+      <button class="color-btn" data-color="yellow" id="yellow"></button>
+      <div id="game-over">
+        <h2>Game Over!</h2>
+        <p>Reached Round: <span id="final-round">0</span></p>
+        <button onclick="startGame()">Play Again</button>
+      </div>
+    </div>
+    <div id="controls">
+      <button onclick="startGame()">Start Game</button>
+    </div>
+ <script>
+                // our data containers
+        let userSequence = [];
+        // this seqeuence resets on each round
+        // the goal of it is to compare each value in the array with its corrresponding value in the
+        //main sequence array to check if the user has enterd the right input or not
+
+        const colors = ["red", "green", "blue", "yellow"];
+
+        let sequence = [];
+        // store the sequence for the memory of the game or the app
+
+        let userCanClick = false;
+        // prevent the user from clicking or choosing any color during the game or during the flashing
+        // of input to the user
+        let round = 0; // keep track of current round
+
+        // ui elements
+        const roundElement = document.getElementById("round");
+        const colorBtns = document.querySelectorAll(".color-btn");
+        const gameOverModel = document.getElementById("game-over");
+
+        const startGame = function () {
+        round = 0;
+        sequence = [];
+        userSequence = [];
+        gameOverModel.style.display = "none";
+        userCanClick = false;
+
+        roundElement.textContent = round;
+        addNewSequence();
+        };
+
+        //decleration
+        function addNewSequence() {
+        // 0 1 2 3  4 this is getting a random color from the colors array to add it to the sequecne that the user
+        // must follow
+        userCanClick = false;
+        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        sequence.push(randomColor);
+        for (let i = 0; i < sequence.length; i++) {
+            const element = sequence[i];
+            setTimeout(function () {
+            flashColors(element);
+            }, 1000 * i);
+        }
+        setTimeout(function () {
+            userCanClick = true;
+        }, sequence.length * 1000);
+        }
+
+        //expression
+        const flashColors = function (color) {
+        const btn = document.getElementById(color);
+        btn.classList.add("pressed");
+        setTimeout(function () {
+            btn.classList.remove("pressed");
+        }, 500);
+        };
+        const userTurn = function (btn) {
+        console.log(btn);
+        if (!userCanClick) return;
+        userSequence.push(btn.dataset.color);
+        checkUserInput();
+        };
+        const checkUserInput = function () {
+        for (let i = 0; i < userSequence.length; i++) {
+            if (userSequence[i] !== sequence[i]) {
+            gameOver();
+            return;
+            }
+        }
+        if (userSequence.length === sequence.length) {
+            nextRound();
+        }
+        };
+        const gameOver = function () {
+        console.log("Game Over! You reached round " + round);
+        // Display Game Over message on the screen.
+        gameOverModel.style.display = "block";
+        document.getElementById("final-round").textContent = round;
+        };
+        const nextRound = function () {
+        round++;
+        roundElement.textContent = round;
+        userSequence = [];
+        addNewSequence();
+        };
+        colorBtns.forEach((btn) => {
+        console.log(btn);
+        btn.addEventListener("click", function () {
+            userTurn(btn);
+        });
+        });
+    </script> 
+
+        <!-- <script>
+        let userSequence =[]
+        const seqeuence =[]
+        const colors = ["red", "green" , "blue" , "yellow"]
+        const userCanClick= false
+        const round = 0;
+        const roundElement = document.getElementById("round")
+               
+        const startGame = function(){
+         roundElement.textContent = round
+         addSequence();
+         for (let i = 0; i < seqeuence.length; i++) {
+            const element = seqeuence[i];
+            console.log(element, seqeuence);
+            flashColors()
+         }   
+        }
+
+        function addSequence(){
+         const randomcolor = colors[Math.floor(Math.random() * colors.length)];   
+         seqeuence.push(randomcolor)
+        }
+        const flashColors =function (color){
+            const btn = document.getElementById(color)
+            btn.classList.add('pressed');
+            setTimeout(function(){
+                btn.classList.remove('pressed')
+            },500)
+        }
+    </script> -->
+    
+  </body>
+</html>
